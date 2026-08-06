@@ -1,0 +1,118 @@
+<?php
+// Controla o cadastro e a listagem dos usuários.
+require_once __DIR__ . '/../model/usuarioModel.php';
+
+class UsuarioController
+{
+    public function salvar()
+    {
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $nome = trim($_POST['nomeUsuario'] ?? '');
+            $email = trim($_POST['email'] ?? '');
+            $telefone = trim($_POST['telefone'] ?? '');
+            $senha = $_POST['senha'] ?? '';
+            $cpf = trim($_POST['cpf'] ?? '');
+            $foto = $this->processarFoto();
+
+            $model = new UsuarioModel();
+            if ($model->inserir($nome, $email, $telefone, $senha, $cpf, $foto)) {
+                header('Location: index.php?page=auth&action=login');
+                exit;
+            }
+        }
+    }
+
+    public function listar()
+    {
+        $model = new UsuarioModel();
+        $lista = $model->listar();
+        include __DIR__ . '/../view/usuariolista.php';
+    }
+
+    public function excluir()
+    {
+        $id = $_GET['id'] ?? null;
+
+        if ($id) {
+            $model = new UsuarioModel();
+            $model->excluir($id);
+        }
+
+        header('Location: index.php?page=usuario&action=listar');
+        exit;
+    }
+
+    public function editar()
+    {
+        $id = $_GET['id'] ?? null;
+        if ($id) {
+            $model = new UsuarioModel();
+            $usuario = $model->buscarPorId($id);
+            include __DIR__ . '/../view/usuarioform.php';
+        } else {
+            header('Location: index.php?page=usuario&action=listar');
+            exit;
+        }
+    }
+
+    public function atualizar()
+    {
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $id = $_POST['id_usuario'];
+            $nome = trim($_POST['nomeUsuario'] ?? '');
+            $email = trim($_POST['email'] ?? '');
+            $telefone = trim($_POST['telefone'] ?? '');
+            $cpf = trim($_POST['cpf'] ?? '');
+            $foto = $this->processarFoto();
+
+            $model = new UsuarioModel();
+            $model->atualizar($id, $nome, $email, $telefone, $cpf, $foto);
+            header('Location: index.php?page=usuario&action=listar');
+            exit;
+        }
+    }
+
+    public function perfil()
+    {
+        if (!isset($_SESSION['usuario_logado'])) {
+            header('Location: index.php?page=auth&action=login');
+            exit;
+        }
+
+        $usuario = $_SESSION['usuario_logado'];
+        include __DIR__ . '/../view/usuarioPerfil.php';
+    }
+
+    private function processarFoto()
+    {
+        if (!isset($_FILES['foto']) || $_FILES['foto']['error'] !== UPLOAD_ERR_OK) {
+            return null;
+        }
+
+        $tmpName = $_FILES['foto']['tmp_name'];
+        if (!is_uploaded_file($tmpName)) {
+            return null;
+        }
+
+        $imageInfo = getimagesize($tmpName);
+        if ($imageInfo === false) {
+            return null;
+        }
+
+        $extension = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
+        $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        if (!in_array($extension, $allowed, true)) {
+            return null;
+        }
+
+        $targetDir = __DIR__ . '/../uploads/usuarios/';
+        $filename = uniqid('usuario_', true) . '.' . $extension;
+        $destination = $targetDir . $filename;
+
+        if (move_uploaded_file($tmpName, $destination)) {
+            return 'uploads/usuarios/' . $filename;
+        }
+
+        return null;
+    }
+}
