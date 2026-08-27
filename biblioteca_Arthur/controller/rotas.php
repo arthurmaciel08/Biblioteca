@@ -25,9 +25,31 @@ function verificarAdmin()
     }
 }
 
+function verificarAdminOuProprio($id)
+{
+    verificarLogin();
+    $usuario = $_SESSION['usuario_logado'];
+    $isAdmin = (int)($usuario['nivel'] ?? $_SESSION['nivel'] ?? 2) === 1;
+    if (!$isAdmin && (int)$id !== (int)($usuario['id_usuario'] ?? 0)) {
+        header('Location: index.php?page=usuario&action=perfil');
+        exit;
+    }
+}
+
 switch ($page) {
     case 'home':
         verificarLogin();
+        if ((int)($_SESSION['usuario_logado']['nivel'] ?? $_SESSION['nivel'] ?? 2) === 1) {
+            require_once __DIR__ . '/../model/usuarioModel.php';
+            require_once __DIR__ . '/../model/livroModel.php';
+            require_once __DIR__ . '/../model/autorModel.php';
+            require_once __DIR__ . '/../model/emprestimoModel.php';
+
+            $totalUsuarios = (new UsuarioModel())->contar();
+            $totalLivros = (new LivroModel())->contar();
+            $totalAutores = (new AutorModel())->contar();
+            $totalEmprestimos = (new EmprestimoModel())->contar();
+        }
         include __DIR__ . '/../view/home.php';
         break;
 
@@ -50,11 +72,11 @@ switch ($page) {
                 $controller->excluir();
                 break;
             case 'editar':
-                verificarAdmin();
+                verificarAdminOuProprio($_GET['id'] ?? 0);
                 $controller->editar();
                 break;
             case 'atualizar':
-                verificarAdmin();
+                verificarAdminOuProprio($_POST['id_usuario'] ?? 0);
                 $controller->atualizar();
                 break;
             case 'trocarNivel':
@@ -193,11 +215,11 @@ switch ($page) {
         $controller = new EmprestimoController();
         switch ($action) {
             case 'EmprestimoForm':
-                verificarAdmin();
+                verificarLogin();
                 $controller->form();
                 break;
             case 'salvar':
-                verificarAdmin();
+                verificarLogin();
                 $controller->salvar();
                 break;
             case 'listar':

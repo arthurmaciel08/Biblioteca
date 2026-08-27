@@ -4,6 +4,7 @@ $usuarioAtual = $_SESSION['usuario_logado'] ?? null;
 $isAdmin = !empty($usuarioAtual) && ((int)($usuarioAtual['nivel'] ?? $_SESSION['nivel'] ?? 2) === 1);
 ?>
 
+<?php if ($isAdmin): ?>
 <section class="dashboard-panel">
     <div class="dashboard-header">
         <div>
@@ -18,23 +19,35 @@ $isAdmin = !empty($usuarioAtual) && ((int)($usuarioAtual['nivel'] ?? $_SESSION['
     <div class="dashboard-grid">
         <div class="dashboard-stat">
             <span class="dashboard-stat-label">Usuários</span>
-            <strong class="dashboard-stat-value">15</strong>
+            <strong class="dashboard-stat-value"><?= $totalUsuarios ?></strong>
         </div>
         <div class="dashboard-stat">
             <span class="dashboard-stat-label">Livros</span>
-            <strong class="dashboard-stat-value">42</strong>
+            <strong class="dashboard-stat-value"><?= $totalLivros ?></strong>
         </div>
         <div class="dashboard-stat">
             <span class="dashboard-stat-label">Empréstimos</span>
-            <strong class="dashboard-stat-value">09</strong>
+            <strong class="dashboard-stat-value"><?= $totalEmprestimos ?></strong>
         </div>
         <div class="dashboard-stat">
             <span class="dashboard-stat-label">Autores</span>
-            <strong class="dashboard-stat-value">07</strong>
+            <strong class="dashboard-stat-value"><?= $totalAutores ?></strong>
         </div>
     </div>
 </section>
+<?php else: ?>
+<section class="dashboard-panel">
+    <div class="dashboard-header">
+        <div>
+            <span class="dashboard-badge">Área do leitor</span>
+            <h1 class="dashboard-title">Olá, <?= htmlspecialchars($usuarioAtual['nome_usuario'] ?? 'leitor') ?>!</h1>
+        </div>
+        <a href="index.php?page=emprestimo&action=EmprestimoForm" class="home-btn">Solicitar empréstimo</a>
+    </div>
+</section>
+<?php endif; ?>
 
+<?php if ($isAdmin): ?>
 <section class="home-cards-section">
     <h2 class="home-section-label">Cadastros</h2>
     <div class="home-cards">
@@ -70,6 +83,7 @@ $isAdmin = !empty($usuarioAtual) && ((int)($usuarioAtual['nivel'] ?? $_SESSION['
         </a>
     </div>
 </section>
+<?php endif; ?>
 
 <section class="home-cards-section">
     <h2 class="home-section-label">Consultas</h2>

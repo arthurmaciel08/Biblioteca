@@ -20,6 +20,11 @@ class AutorModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function contar()
+    {
+        return (int)Conexao::getConn()->query('select count(*) from autores')->fetchColumn();
+    }
+
     public function excluir($id)
     {
         $sql = 'delete from autores where id_autor = ?';

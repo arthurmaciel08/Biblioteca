@@ -48,7 +48,7 @@ $adminLogado = !empty($usuarioAtual) && ((int)($usuarioAtual['nivel'] ?? $_SESSI
             </div>
         <?php endif; ?>
 
-        <?php if ($adminLogado || $editando): ?>
+        <?php if ($adminLogado): ?>
             <div class="bloco-validacao">
                 <div class="bloco-validacao-topo">
                     <label for="nivel" class="label-padrao">Nível de acesso:</label>

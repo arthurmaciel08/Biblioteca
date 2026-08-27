@@ -12,7 +12,7 @@ class UsuarioController
             $telefone = trim($_POST['telefone'] ?? '');
             $senha = $_POST['senha'] ?? '';
             $cpf = trim($_POST['cpf'] ?? '');
-            $nivel = isset($_POST['nivel']) ? (int) $_POST['nivel'] : 2;
+            $nivel = $this->adminLogado() && isset($_POST['nivel']) ? (int) $_POST['nivel'] : 2;
             $foto = $this->processarFoto();
 
             $model = new UsuarioModel();
@@ -59,17 +59,25 @@ class UsuarioController
     public function atualizar()
     {
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $id = $_POST['id_usuario'];
+            $usuarioLogado = $_SESSION['usuario_logado'] ?? [];
+            $isAdmin = $this->adminLogado();
+            $id = $isAdmin ? ($_POST['id_usuario'] ?? null) : ($usuarioLogado['id_usuario'] ?? null);
             $nome = trim($_POST['nomeUsuario'] ?? '');
             $email = trim($_POST['email'] ?? '');
             $telefone = trim($_POST['telefone'] ?? '');
             $cpf = trim($_POST['cpf'] ?? '');
-            $nivel = isset($_POST['nivel']) ? (int) $_POST['nivel'] : 2;
+            $nivel = $isAdmin && isset($_POST['nivel']) ? (int) $_POST['nivel'] : (int)($usuarioLogado['nivel'] ?? 2);
             $foto = $this->processarFoto();
 
             $model = new UsuarioModel();
             $model->atualizar($id, $nome, $email, $telefone, $cpf, $foto, $nivel);
-            header('Location: index.php?page=usuario&action=listar');
+            if (!$isAdmin) {
+                $_SESSION['usuario_logado'] = $model->buscarPorId($id);
+                $_SESSION['nivel'] = (int)($_SESSION['usuario_logado']['nivel'] ?? 2);
+                header('Location: index.php?page=usuario&action=perfil');
+            } else {
+                header('Location: index.php?page=usuario&action=listar');
+            }
             exit;
         }
     }
@@ -97,6 +105,12 @@ class UsuarioController
 
         $usuario = $_SESSION['usuario_logado'];
         include __DIR__ . '/../view/usuarioPerfil.php';
+    }
+
+    private function adminLogado()
+    {
+        $usuario = $_SESSION['usuario_logado'] ?? [];
+        return (int)($usuario['nivel'] ?? $_SESSION['nivel'] ?? 2) === 1;
     }
 
     private function processarFoto()

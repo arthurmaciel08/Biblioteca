@@ -19,7 +19,10 @@ $usuario = $usuario ?? ($_SESSION['usuario_logado'] ?? null);
             <p><strong>Telefone:</strong> <?= htmlspecialchars($usuario['telefone'] ?? '-') ?></p>
             <p><strong>CPF:</strong> <?= htmlspecialchars($usuario['cpf'] ?? '-') ?></p>
             <p><strong>ID:</strong> <?= htmlspecialchars($usuario['id_usuario'] ?? '-') ?></p>
-            <a href="index.php?page=auth&action=logout" class="btn-logout">Sair</a>
+            <div class="perfil-acoes">
+                <a href="index.php?page=usuario&action=editar&id=<?= htmlspecialchars($usuario['id_usuario'] ?? '') ?>" class="btn-editar-conta">Editar conta</a>
+                <a href="index.php?page=auth&action=logout" class="btn-logout">Sair</a>
+            </div>
         </div>
     </div>
 </section>

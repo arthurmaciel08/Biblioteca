@@ -12,20 +12,48 @@ class LivroController
             return '';
         }
 
-        $env = parse_ini_file(__DIR__ . '/../.env');
-        $cloudinary = new Cloudinary([
-            'cloud' => [
-                'cloud_name' => $env['CLOUDINARY_CLOUD_NAME'],
-                'api_key' => $env['CLOUDINARY_API_KEY'],
-                'api_secret' => $env['CLOUDINARY_API_SECRET'],
-            ],
-            'url' => [
-                'secure' => true,
-            ],
-        ]);
+        $tmpName = $_FILES['foto']['tmp_name'];
+        if (!is_uploaded_file($tmpName) || getimagesize($tmpName) === false) {
+            return '';
+        }
 
-        $upload = $cloudinary->uploadApi()->upload($_FILES['foto']['tmp_name']);
-        return $upload['secure_url'];
+        $extension = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
+        $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        if (!in_array($extension, $allowed, true)) {
+            return '';
+        }
+
+        $targetDir = __DIR__ . '/../uploads/livros/';
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+
+        $filename = uniqid('livro_', true) . '.' . $extension;
+        $localPath = $targetDir . $filename;
+        $localUrl = 'uploads/livros/' . $filename;
+
+        if (!copy($tmpName, $localPath)) {
+            return '';
+        }
+
+        try {
+            $env = parse_ini_file(__DIR__ . '/../.env');
+            $cloudinary = new Cloudinary([
+                'cloud' => [
+                    'cloud_name' => $env['CLOUDINARY_CLOUD_NAME'],
+                    'api_key' => $env['CLOUDINARY_API_KEY'],
+                    'api_secret' => $env['CLOUDINARY_API_SECRET'],
+                ],
+                'url' => [
+                    'secure' => true,
+                ],
+            ]);
+
+            $upload = $cloudinary->uploadApi()->upload($tmpName);
+            return $upload['secure_url'];
+        } catch (Throwable $exception) {
+            return $localUrl;
+        }
     }
 
     public function salvar()

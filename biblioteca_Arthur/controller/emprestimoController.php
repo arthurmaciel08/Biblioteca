@@ -6,11 +6,18 @@ class EmprestimoController
     public function salvar()
     {
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-            $data_emprestimo = $_POST['DataEmprestimo'];
-            $data_devolucao = $_POST['DataDevolucao'];
-            $status_retorno = $_POST['status_retorno'];
-            $id_livro = $_POST['id_livro'];
-            $id_usuario = $_POST['id_usuario'];
+            $usuario = $_SESSION['usuario_logado'] ?? [];
+            $isAdmin = (int)($usuario['nivel'] ?? $_SESSION['nivel'] ?? 2) === 1;
+            $data_emprestimo = $_POST['DataEmprestimo'] ?? date('Y-m-d');
+            $data_devolucao = $_POST['DataDevolucao'] ?? '';
+            $id_livro = $_POST['id_livro'] ?? null;
+            $id_usuario = $isAdmin ? ($_POST['id_usuario'] ?? null) : ($usuario['id_usuario'] ?? null);
+            $status_retorno = $isAdmin ? ($_POST['status_retorno'] ?? 0) : 0;
+
+            if (!$id_livro || !$id_usuario || !$data_devolucao) {
+                header('Location: index.php?page=emprestimo&action=EmprestimoForm');
+                exit;
+            }
 
             $model = new EmprestimoModel();
             if ($model->inserir($data_emprestimo, $data_devolucao, $status_retorno, $id_livro, $id_usuario)) {
@@ -23,13 +30,17 @@ class EmprestimoController
     public function form()
     {
         require_once __DIR__ . '/../model/livroModel.php';
-        require_once __DIR__ . '/../model/usuarioModel.php';
 
         $livroModel = new LivroModel();
-        $usuarioModel = new UsuarioModel();
-
         $livros = $livroModel->listar();
-        $usuarios = $usuarioModel->listar();
+        $usuario = $_SESSION['usuario_logado'] ?? [];
+        $isAdmin = (int)($usuario['nivel'] ?? $_SESSION['nivel'] ?? 2) === 1;
+        $usuarios = [];
+
+        if ($isAdmin) {
+            require_once __DIR__ . '/../model/usuarioModel.php';
+            $usuarios = (new UsuarioModel())->listar();
+        }
 
         include __DIR__ . '/../view/emprestimoform.php';
     }

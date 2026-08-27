@@ -25,6 +25,11 @@ class UsuarioModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function contar()
+    {
+        return (int)Conexao::getConn()->query('select count(*) from usuarios')->fetchColumn();
+    }
+
     public function excluir($id)
     {
         $sql = "Delete from usuarios where id_usuario = ?";

@@ -28,6 +28,11 @@ class LivroModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function contar()
+    {
+        return (int)Conexao::getConn()->query('select count(*) from livros')->fetchColumn();
+    }
+
     public function excluir($id)
     {
         $sql = 'delete from livros where id_livro = ?';
