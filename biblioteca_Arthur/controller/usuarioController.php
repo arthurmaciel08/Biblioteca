@@ -12,10 +12,11 @@ class UsuarioController
             $telefone = trim($_POST['telefone'] ?? '');
             $senha = $_POST['senha'] ?? '';
             $cpf = trim($_POST['cpf'] ?? '');
+            $nivel = isset($_POST['nivel']) ? (int) $_POST['nivel'] : 2;
             $foto = $this->processarFoto();
 
             $model = new UsuarioModel();
-            if ($model->inserir($nome, $email, $telefone, $senha, $cpf, $foto)) {
+            if ($model->inserir($nome, $email, $telefone, $senha, $cpf, $foto, $nivel)) {
                 header('Location: index.php?page=auth&action=login');
                 exit;
             }
@@ -63,13 +64,28 @@ class UsuarioController
             $email = trim($_POST['email'] ?? '');
             $telefone = trim($_POST['telefone'] ?? '');
             $cpf = trim($_POST['cpf'] ?? '');
+            $nivel = isset($_POST['nivel']) ? (int) $_POST['nivel'] : 2;
             $foto = $this->processarFoto();
 
             $model = new UsuarioModel();
-            $model->atualizar($id, $nome, $email, $telefone, $cpf, $foto);
+            $model->atualizar($id, $nome, $email, $telefone, $cpf, $foto, $nivel);
             header('Location: index.php?page=usuario&action=listar');
             exit;
         }
+    }
+
+    public function trocarNivel()
+    {
+        $id = $_GET['id'] ?? null;
+        $nivel = isset($_GET['nivel']) ? (int) $_GET['nivel'] : null;
+
+        if ($id !== null && $nivel !== null) {
+            $model = new UsuarioModel();
+            $model->atualizarNivel($id, $nivel);
+        }
+
+        header('Location: index.php?page=usuario&action=listar');
+        exit;
     }
 
     public function perfil()

@@ -18,7 +18,7 @@ FOREIGN KEY (id_livro) REFERENCES livros(id_livro),
 FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
 );
 
-#insert into usuarios (id_usuario,nome_usuario,email,telefone,senha,cpf,foto,nivel) values #(1,"(11) 11111-1111",123456,542.819.698-02,uploads/usuarios/usuario_6a6b350d37bf59.45433795.jpg,1);
+
 
 alter table usuarios add column nivel int not null default 2;
 

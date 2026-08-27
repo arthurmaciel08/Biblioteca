@@ -23,6 +23,14 @@ class AuthController
 
         if ($usuario) {
             $_SESSION['usuario_logado'] = $usuario;
+            $_SESSION['nivel'] = (int)($usuario['nivel'] ?? 2);
+            $_SESSION['usuario_logado']['nivel'] = (int)($_SESSION['nivel']);
+
+            if ((int)$_SESSION['nivel'] === 1) {
+                header('Location: index.php?page=home');
+                exit;
+            }
+
             header('Location: index.php?page=usuario&action=perfil');
             exit;
         }
@@ -34,6 +42,7 @@ class AuthController
     public function logout()
     {
         unset($_SESSION['usuario_logado']);
+        unset($_SESSION['nivel']);
         session_destroy();
         header('Location: index.php?page=auth&action=login');
         exit;

@@ -1,6 +1,9 @@
 <?php
 include 'view/include/cabecalho.php';
-$editando = isset($emprestimo) && $emprestimo;
+$emprestimo = $emprestimo ?? null;
+$livros = $livros ?? [];
+$usuarios = $usuarios ?? [];
+$editando = !empty($emprestimo);
 ?>
 
 <h2 class="titulo-pagina"><?= $editando ? 'Editar Emprestimo' : 'Cadastro de Emprestimo' ?></h2>

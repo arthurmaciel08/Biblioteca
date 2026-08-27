@@ -1,21 +1,33 @@
 <?php
 
-if(session_status() == PHP_SESSION_NONE){
+if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 
 $page = $_GET['page'] ?? 'home';
 $action = $_GET['action'] ?? 'index';
 
-function verificarAdmin(){
-    if(!isset($_SESSION['nivel']) || $_SESSION['nivel'] != 1){
-    header("Location: index.php?action=home&erro=acessoNegado");
-    exit;
+function verificarLogin()
+{
+    if (!isset($_SESSION['usuario_logado'])) {
+        header('Location: index.php?page=auth&action=login');
+        exit;
+    }
+}
+
+function verificarAdmin()
+{
+    verificarLogin();
+    $nivel = (int)($_SESSION['usuario_logado']['nivel'] ?? $_SESSION['nivel'] ?? 2);
+    if ($nivel !== 1) {
+        header('Location: index.php?page=home');
+        exit;
     }
 }
 
 switch ($page) {
     case 'home':
+        verificarLogin();
         include __DIR__ . '/../view/home.php';
         break;
 
@@ -34,15 +46,23 @@ switch ($page) {
                 $controller->listar();
                 break;
             case 'excluir':
+                verificarAdmin();
                 $controller->excluir();
                 break;
             case 'editar':
+                verificarAdmin();
                 $controller->editar();
                 break;
             case 'atualizar':
+                verificarAdmin();
                 $controller->atualizar();
                 break;
+            case 'trocarNivel':
+                verificarAdmin();
+                $controller->trocarNivel();
+                break;
             case 'perfil':
+                verificarLogin();
                 $controller->perfil();
                 break;
             default:
@@ -202,6 +222,7 @@ switch ($page) {
         break;
 
     default:
+        verificarLogin();
         include __DIR__ . '/../view/home.php';
 }
 ?>
